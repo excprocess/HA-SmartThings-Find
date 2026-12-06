@@ -3,16 +3,15 @@
 Adds Samsung **SmartThings Find** to Home Assistant: SmartTags, and also the phones, tablets,
 watches, earbuds and PCs registered in *Find My Mobile*.
 
-> **This fork, starting from version 8.0.0, was written entirely by AI (Claude Sonnet 5, Anthropic)** —
-> every line of code, the protocol reverse-engineering for Find My Mobile devices, and this
-> documentation. The maintainer (`excprocess`) directed the work, tested every change against a real
-> account and devices, and reported back what worked and what didn't over an extended debugging
-> session; the AI wrote the code. The goal was to pick up a project several previous maintainers had
-> each stepped away from, and bring it up to what current real-world use needed, since none of the
-> other forks currently active did everything this one now does. Said plainly, so nobody mistakes
-> AI-written code for something else: treat this fork accordingly, read the code before trusting it
-> with your account, and see [Contributing](#contributing) if you'd like to help maintain it going
-> forward.
+> **Open call to experienced developers:** If you know Home Assistant internals, async Python,
+> OAuth/PKCE, or custom Lovelace/MapLibre frontend development, **code reviews, architecture
+> audits, advice, and suggestions are warmly welcomed in
+> [GitHub Issues](https://github.com/excprocess/HA-SmartThings-Find/issues) and Pull Requests!**
+>
+> **Transparency note:** Starting from version 8.0.0, this fork was written with AI assistance
+> (Claude Sonnet 5, Anthropic) directed and tested by the maintainer (`excprocess`) against a real
+> Samsung account and real devices. Please review the code before trusting it with your account,
+> and see [Contributing](#contributing) if you would like to help audit or improve it going forward.
 
 This project is a fork in a long chain: [Vedeneb/HA-SmartThings-Find](https://github.com/Vedeneb/HA-SmartThings-Find)
 (the original, archived by its author) → [herisanuadrian/HA-SmartThings-Find](https://github.com/herisanuadrian/HA-SmartThings-Find)
@@ -20,59 +19,34 @@ This project is a fork in a long chain: [Vedeneb/HA-SmartThings-Find](https://gi
 login rework from [PixelShober/HA-SmartThings-Find](https://github.com/PixelShober/HA-SmartThings-Find).
 See [Credits](#credits) for everything this fork builds on.
 
-## What's new in 8.5
+## What makes this fork different
 
-- **Proximity / Direction sensor (`<name> Direction`)**: select your Home Assistant **Home** and **Work** zones and preferred distance unit (`m` / `km`) in the integration options to track distances and movement direction (`arrived_home`, `arrived_work`, `towards_home`, `towards_work`, `away_from_home`, `away_from_work`, `away`, `stationary`, `unknown`) with anti-jitter and collinearity safeguards. Created for SmartTags (always active) and phones/tablets/PCs (active while `Active Location` is on, otherwise `unknown`); omitted for passive devices (Buds, watches).
-- **No more `device_tracker` timestamp churn**: unchanged passive polls no longer advance `last_updated` / `last_changed` on `device_tracker` entities.
-- **Mobile `Connection` & PC accuracy polish**: phones/tablets now report `mobile` instead of `online` when connected over cellular data, and PCs are excluded from the 100 m low-accuracy warning.
-- **Integrated SmartThings Find Lovelace cards** (`custom:smartthings-find-device-card` and `custom:smartthings-find-carousel-card`): auto-registered with native Home Assistant `<ha-map>`, visual editors, **Samsung One UI** layout and **Material Design 3 (Material You Utilities)** theme support (`design: md3`).
-- **Local integration icon** plus reliability/security fixes (diagnostics master-token redaction, `Power Saving` sensor updates, `Reconfigure` flow fix, tablet Ring support, and improved Galaxy Buds detection).
+Compared to earlier SmartThings Find integrations that only locate SmartTags (or require manual website cookie renewal), this fork combines full **Find My Mobile** support, bundled UI cards, per-device polling control, and richer diagnostics in one integration:
 
-## What's new in 8.3
+- **Full SmartTag + Find My Mobile support:** Locates SmartTags via OAuth/PKCE and phones, tablets, watches, Galaxy Buds, and PCs via an automatic website session bridge backed by your Samsung master token — no manual cookie copying, with automatic master-token refresh fallback and Samsung-sourced device icons.
+- **Bundled Lovelace cards & Location History:** Auto-registers `custom:smartthings-find-device-card` and `custom:smartthings-find-carousel-card` with native `<ha-map>`, visual editors, **Samsung One UI** and **Material Design 3 (Material You Utilities)** themes, Ring/Stop Ring toggle, Offline badge, locked-map option, SHA-256 cache-busting, and an interactive **Location History** popup (daily stays/moves timeline, route trails, clickable stops, and reverse geocoding).
+- **Per-device Active Location & smart scheduling:** Per-device `Active Location` switch, single-device `Update Location` button, separate away and in-zone intervals, dedicated active polling interval for Buds/PCs/watches, persistent last-known positions across restarts, and an optional *"unknown after N failed active attempts"* policy for active devices.
+- **Richer sensors & controls:** Differentiated **Left / Right Battery** for Galaxy Buds plus persistent last-known battery for passive devices, **Connection** sensor (`wifi` / `mobile` / `online` / `offline` / `unknown`) with pre-ring offline check, **Watch & Tablet Ring**, **Proximity / Direction** ENUM sensor (`arrived_home`, `arrived_work`, `towards_*`, `away_from_*`, `away`, `stationary`, `unknown`), **Last New Position Request** timestamp, **Exclude devices** picker, and sanitized diagnostics/logs.
 
-- **Battery sensors re-enabled for Find My Mobile devices & differentiated Left/Right Battery for Galaxy Buds**:
-  - Separate `<name> Left Battery` and `<name> Right Battery` sensors for Galaxy Buds (`extra.left.battery` and `extra.right.battery`), keeping their last known values fixed across passive polls and Home Assistant restarts.
-  - `<name> Battery` sensor for watches (retaining the last known value) and for phones, tablets, and PCs (reporting the battery level while `Active Location` is enabled, and `unknown` when `Active Location` is off since passive reads do not refresh battery on Samsung's server).
-- **Live-verified Connection sensor & session reliability**: refined `wifi`/`mobile`/`online` detection from real `CHECK_CONNECTION` + `LOCATION` payloads, fixed startup HTTP 404s by initializing `getDeviceList.do` on every fresh web session, and added Watch Ring detection for `WEARABLE` (`subType: "WATCH"`) models.
+See the [changelog](CHANGELOG.md) for the complete release history and fixes.
 
-## What's new in 8.2 (pre-release)
+## Lovelace Cards
 
-- **Last New Position Request** sensor: when Home Assistant last received a genuinely newer position (native timestamp, survives restarts).
-- **Connection** sensor for phones, tablets and PCs (`wifi` / `mobile` / `online` / `offline` / `unknown`). Its attributes show the sanitized structure of what Samsung returns, so new fields can be spotted. The first version reads Samsung's undocumented answer on a best-effort basis; please share the sanitized structure from the log if it shows `unknown`.
-- **Exclude devices** in the integration options: no polling and no entities for the devices you don't want to track.
-- **Ring for watches** (must be online and connected). Phones and watches are checked first and the ring is refused with an *offline* error if Samsung reports the device offline.
-- **Unknown position after N failed attempts** (options, `0` = off): for phones, tablets and PCs with Active Location on, the position is shown as *unknown* after N scheduled active attempts in a row without a genuinely newer fix. Buds, watches and SmartTags always keep their last known position.
+Both custom cards are automatically registered when the integration loads — no manual Lovelace resource configuration or HACS frontend install is required.
 
-## What's new in 8.1
+| Card | Type | Purpose |
+|---|---|---|
+| **Device Card** | `custom:smartthings-find-device-card` | Single-device map card with quick Refresh, Ring / Stop Ring button, status pills (`Offline`, battery, zone, proximity), and Location History popup |
+| **Carousel Card** | `custom:smartthings-find-carousel-card` | Multi-device map card with a scrollable device selector bar, quick Refresh / More Info, status badges, and Location History popup |
 
-- **8.1.8:** FMM request details are written to the Home Assistant log while the diagnostic entity shows only its latest interaction and the consecutive failure count. Device trackers no longer expose the internal `is_buds` flag. Location and next-update timestamps use ISO 8601 in Home Assistant's timezone, and `last_location_retrieved_at` records when Home Assistant last read coordinates.
-- **8.1.7:** Each Galaxy Buds device gets one active location attempt when Home Assistant starts. If Samsung returns no readable coordinates, the Location Retrieval Error entity explains that result and the request history retains diagnostics.
-- **8.1.6:** When a passive Find My Mobile read returns no readable fix or only a stale fix from a cached website session, one fresh-session passive retry is made per device and Home Assistant runtime. Diagnostics now show the operation and parser details without exposing coordinates. HTTP 429 responses back off before retrying.
-- **8.1.5:** After active Find My Mobile location requests, the integration opens a fresh website session and re-reads the device location using the device ID resolved for that session.
-- **8.1.4:** Active Find My Mobile location requests wait up to 60 seconds for Samsung to complete them. The `next_update_local` tracker attribute is now an ISO 8601 timestamp suitable for Home Assistant templates. Redundant `dev_name` and `icon_url` tracker attributes are omitted.
-- **Separate polling interval for devices inside a zone** (see [Update intervals](#update-intervals)).
-- **Fix:** a watch, PC or earbuds could turn *Unavailable* and stop showing new positions when Samsung
-  reported one for them (typically a position seen by nearby devices on the Find network). Details in the
-  [changelog](CHANGELOG.md).
+![Single-device card preview](docs/images/device-card-preview.svg)
 
-## What's new in 8.0
+![Multi-device carousel card preview](docs/images/carousel-card-preview.svg)
 
-Previous versions could only *locate SmartTags*: phones, watches, earbuds and PCs showed up
-(at best) without a position. Samsung serves those two families of devices through two different
-backends, and the OAuth API used for tags has no access to the second one. Version 8 adds a second
-channel for them:
-
-- **Location for phones, tablets, watches, earbuds and PCs**, read from the SmartThings Find
-  website API. No cookie to paste and nothing to renew by hand: the master token stored at login
-  opens the website session automatically, and it is refreshed by itself.
-- **Active Location** switch per device and an **Update Location** button.
-- **Ring** for phones, as a toggle like the one SmartTags have.
-- **Device icons**, taken from Samsung, for every device.
-- Removed the two global *active mode* checkboxes from the options: it is now decided per device.
-- Fixed the whole integration reloading each time a token was refreshed.
-- Fixed devices going *Unavailable* after a single failed poll.
-
-See the [changelog](CHANGELOG.md) for the details.
+Both cards include a visual UI editor and support:
+- **Design (`design`):** `one_ui` (Samsung One UI style) or `md3` (Material Design 3 / Material You Utilities token integration).
+- **Location History popup (`show_history`):** Opens a daily timeline modal with Recorder history grouped into stays and moves, route polylines, clickable stops on `<ha-map>`, and reverse-geocoded addresses.
+- **Map & controls:** `default_zoom`, `interactive_map` (locked static map by default, or pan/zoom enabled), `height` / `map_height`, `show_badges`, `show_ring` (device card), and optional custom `entities` ordering (carousel card).
 
 ## Entities
 
@@ -84,6 +58,7 @@ See the [changelog](CHANGELOG.md) for the details.
 | `sensor` Battery | Battery level |
 | `sensor` `<name> Location` | `latitude, longitude`, with coordinates, accuracy, last-seen time, next scheduled update time/mode, and Maps URL attributes |
 | `sensor` `<name> Maps Link` | Google Maps URL (Diagnostic) |
+| `sensor` `<name> Direction` | Proximity and movement direction relative to configured Home/Work zones (`arrived_home`, `arrived_work`, `towards_home`, `towards_work`, `away_from_home`, `away_from_work`, `away`, `stationary`, `unknown`) |
 | `switch` `<name> Ring` | Optimistic ring toggle, turns itself off after 120 s |
 | `binary_sensor` `<name> Power Saving` | Read-only, with firmware, model, battery and connection state as attributes |
 
@@ -93,12 +68,15 @@ See the [changelog](CHANGELOG.md) for the details.
 |---|---|
 | `device_tracker` | Location of the device, with `last_seen_local`, `next_update_local`, and `next_update_mode` attributes |
 | `sensor` `<name> Location` / `Maps Link` | Same as for tags, plus `telephony_support`, `wifi_only`, `cdma`, `ring_supported`, `offline_find_supported` attributes as Samsung reports them, and `in_zone` / `polling_interval` (the schedule the device is on) |
+| `sensor` `<name> Direction` | Proximity and movement direction for phones, tablets, and PCs (active while `Active Location` is on, otherwise `unknown`; omitted for Buds and watches) |
+| `sensor` `<name> Connection` | Connection state for phones, tablets, and PCs (`wifi` / `mobile` / `online` / `offline` / `unknown`) |
+| `sensor` `<name> Last New Position Request` | Timestamp of the last poll that returned a genuinely newer position (survives restarts) |
 | `switch` `<name> Active Location` | Configuration entity. Toggling it requests a poll immediately; later polls ask the device for a fresh fix first |
 | `button` `<name> Update Location` | Asks the device for a fresh fix right now, and updates only that device |
-| `switch` `<name> Ring` | Phones and watches (the website shows no ring for the other types); refused with an offline error if the device is offline |
+| `switch` `<name> Ring` | Phones, tablets, and watches (the website shows no ring for other types); refused with an offline error if Samsung reports the device offline |
 | `sensor` `<name> Battery` | Battery level for phones, tablets, watches and PCs (`unknown` for phones/tablets/PCs when Active Location is off; watches keep the last known value) |
 | `sensor` `<name> Left Battery` / `<name> Right Battery` | Separate Left and Right earbud battery levels for Galaxy Buds (`extra.left.battery` / `extra.right.battery`) |
-| `binary_sensor` `<name> Location Retrieval Error` | Updated on each poll; reports failed requests, missing newer positions, and accuracy over 100 m without discarding the returned fix. |
+| `sensor` `<name> Location Retrieval Error` | Diagnostic text sensor updated on each poll; reports `OK`, failed requests, missing newer positions, and accuracy over 100 m (except PCs) without discarding the returned fix. |
 
 This integration does **not** let you react to button presses on a SmartTag. There are other ways to do that.
 
@@ -120,13 +98,14 @@ Read this before opening an issue, most of it comes from how Samsung's service b
   screen of a phone. Enable it only on the devices where you need it, and leave the update interval
   reasonable. Each active request can take up to ~20 seconds, so with several devices switched on a poll cycle
   takes longer.
-- **Earbuds and watches without their own connection can't be asked.** In testing, earbuds and a
-  non-LTE watch answered *not supported* or never answered. The integration stops retrying a device that
-  says *not supported* until the next restart. SmartTags reject it too, which is why the switch and button
-  only exist for Find My Mobile devices. The **Location Retrieval Error** binary sensor reports failed
-  requests and unreadable responses. Position age remains visible as the `position_stale` attribute on
-  the Location sensor; age alone does not turn the error sensor on.
-- **Ring works for phones and watches**, and only if the device is online and connected.
+- **Earbuds and watches without their own connection can't always be asked.** In testing, earbuds and a
+  non-LTE watch often answered *not supported* (`501`) or timed out. While *Active Location* is turned on,
+  Buds, PCs, and watches use their dedicated active polling interval; turn the switch off to keep them on
+  passive reads only. SmartTags reject active requests too, which is why the switch and button only exist
+  for Find My Mobile devices. The **Location Retrieval Error** diagnostic sensor reports failed requests and
+  unreadable responses. Position age remains visible as the `position_stale` attribute on the Location sensor;
+  age alone does not turn the error sensor on.
+- **Ring works for phones, tablets, and watches**, and only if the device is online and connected.
 - **Positions reported by nearby devices.** A watch, PC or earbuds that nobody asks can still get a new
   position when another Galaxy device passes close to it. It shows up here when Samsung returns it in
   the clear. If Samsung returns it end-to-end encrypted it can't be read (the same limit as
@@ -243,14 +222,18 @@ update. Your config entry keeps working, see [authentication](#notes-on-authenti
    - **Paste**: paste the copied URL back into the Home Assistant dialog.
 4. The integration checks the token and loads your devices.
 
-### Update intervals
+### Options & update intervals
 
-There are two options, in the integration's *Configure* dialog:
+Configured in the integration's *Configure* dialog:
 
 | Option | Default | Applies to |
 |---|---|---|
 | **Update interval** | 120 s | every device that is **not** inside a zone (and every device, if the next option is 0) |
 | **Update interval inside a zone** | 0 | devices inside a Home Assistant zone (Home, a workplace, ...). `0` = no separate interval |
+| **Active Location interval (Buds / PC / Watch)** | 1800 s | Buds, PCs, and watches while their *Active Location* switch is on (min 30 s) |
+| **Unknown position after N failed attempts** | 0 | active phones/tablets/PCs with *Active Location* on (`0` = off, always keep last known position) |
+| **Exclude devices** | — | devices to skip completely (no polling and no entities) |
+| **Proximity Home / Work zones & unit** | `m` | Home Assistant zones and distance unit (`m` / `km`) used by `<name> Direction` |
 
 Each device is on its own schedule, decided from where it was at its last poll, using the same test the
 device tracker uses for its `home` / zone state. A device at home can be checked every 30 minutes while
@@ -273,8 +256,7 @@ logger:
 
 ## Contributing
 
-Issues and pull requests are welcome. Logs at `debug` level and the diagnostics download make a bug report
-much easier to act on.
+Issues, code reviews, architecture feedback, and pull requests are welcome. Logs at `debug` level and the diagnostics download make a bug report much easier to act on.
 
 ## License
 
@@ -286,6 +268,7 @@ MIT, see [LICENSE](LICENSE). The license and copyright notice of the original pr
   verified against a real account and real devices before being kept.
 - **Claude Sonnet 5 (Anthropic)** wrote the code and this documentation for version 8.0.0 onward —
   see the note at the top of this README.
+- **[konewka17/timeline_card](https://github.com/konewka17/timeline_card)** for the Location History daily timeline and stay/move grouping inspiration.
 - **[tomskra](https://github.com/tomskra)** and **[Vedeneb](https://github.com/Vedeneb)** for the original integration.
 - **[herisanuadrian](https://github.com/herisanuadrian)** for keeping the fork alive after the original was archived.
 - **[Rain92](https://github.com/Rain92)** for the fork this one is based on.

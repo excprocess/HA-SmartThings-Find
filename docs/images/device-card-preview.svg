@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 260" width="820" height="260" role="img" aria-label="SmartThings Find Single-Device Card Preview (One UI and Material Design 3)">
+  <defs>
+    <clipPath id="clip-left">
+      <rect x="16" y="34" width="380" height="210" rx="24"/>
+    </clipPath>
+    <clipPath id="clip-right">
+      <rect x="424" y="34" width="380" height="210" rx="28"/>
+    </clipPath>
+    <linearGradient id="oneui-fade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="45%" stop-color="#FFFFFF" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.97"/>
+    </linearGradient>
+    <linearGradient id="md3-fade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1E2028" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#1E2028" stop-opacity="0.80"/>
+      <stop offset="100%" stop-color="#1E2028" stop-opacity="0.98"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Labels -->
+  <text x="206" y="21" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13" font-weight="600" fill="#6B7280">Samsung One UI (Light)</text>
+  <text x="614" y="21" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13" font-weight="600" fill="#6B7280">Material Design 3 (Dark)</text>
+
+  <!-- ==================== LEFT CARD: ONE UI (LIGHT) ==================== -->
+  <rect x="16" y="34" width="380" height="210" rx="24" fill="#EEF2F6" stroke="#D8E0EA" stroke-width="1"/>
+  <g clip-path="url(#clip-left)">
+    <!-- Stylized light map -->
+    <rect x="16" y="34" width="380" height="210" fill="#F2F4F7"/>
+    <path d="M16 110 Q140 90 250 135 T396 105" fill="none" stroke="#DDE3EC" stroke-width="10"/>
+    <path d="M90 34 Q120 120 80 244" fill="none" stroke="#DDE3EC" stroke-width="8"/>
+    <path d="M270 34 Q255 130 315 244" fill="none" stroke="#E5E9F0" stroke-width="6"/>
+    <path d="M16 165 L396 145" fill="none" stroke="#FFFFFF" stroke-width="5"/>
+    <rect x="132" y="56" width="66" height="40" rx="8" fill="#E3EFE3"/>
+    <rect x="288" y="132" width="76" height="44" rx="8" fill="#E6ECF5"/>
+    <!-- Bottom gradient overlay -->
+    <rect x="16" y="124" width="380" height="120" fill="url(#oneui-fade)"/>
+
+    <!-- Accuracy circle + Pin -->
+    <circle cx="206" cy="112" r="24" fill="#387AFF" fill-opacity="0.16"/>
+    <path d="M206 78 C191 78 180 89 180 103 C180 120 206 138 206 138 C206 138 232 120 232 103 C232 89 221 78 206 78 Z" fill="#FFFFFF" stroke="#387AFF" stroke-width="3"/>
+    <!-- Key icon inside pin -->
+    <circle cx="203" cy="101" r="5" fill="none" stroke="#387AFF" stroke-width="2"/>
+    <path d="M207 104 L214 111 M211 108 L214 105" stroke="#387AFF" stroke-width="2" stroke-linecap="round"/>
+
+    <!-- Top-right Refresh & History buttons -->
+    <circle cx="370" cy="60" r="16" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+    <path d="M375 56 A6 6 0 1 0 376 62 M376 54 L376 58 L372 58" fill="none" stroke="#1F2937" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="332" cy="60" r="16" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+    <path d="M326 60 A6 6 0 1 0 328 55 M326 53 L326 57 L330 57 M332 57 V60 L334 61.5" fill="none" stroke="#1F2937" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Bottom text + chips -->
+    <text x="34" y="176" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="11.5" font-weight="500" fill="#6B7280">Nov 24, 14:20</text>
+    <text x="34" y="198" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="18" font-weight="700" fill="#111827">Keys</text>
+
+    <rect x="34" y="208" width="52" height="22" rx="11" fill="#E8EEF6"/>
+    <text x="60" y="222.5" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="11" font-weight="600" fill="#1F2937">Home</text>
+
+    <rect x="92" y="208" width="46" height="22" rx="11" fill="#E8EEF6"/>
+    <text x="115" y="222.5" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="11" font-weight="600" fill="#1F2937">100%</text>
+
+    <rect x="144" y="208" width="98" height="22" rx="11" fill="#E8EEF6"/>
+    <text x="193" y="222.5" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="11" font-weight="600" fill="#1F2937">Arrived at Home</text>
+
+    <!-- Bottom-right Ring button -->
+    <circle cx="366" cy="208" r="20" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+    <path d="M366 199 A5 5 0 0 0 361 204 C361 209 359 211 359 211 H373 C373 211 371 209 371 204 A5 5 0 0 0 366 199 Z M364.5 213 A1.8 1.8 0 0 0 367.5 213" fill="none" stroke="#111827" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- ==================== RIGHT CARD: MD3 (DARK) ==================== -->
+  <rect x="424" y="34" width="380" height="210" rx="28" fill="#1E2028" stroke="#2F3340" stroke-width="1"/>
+  <g clip-path="url(#clip-right)">
+    <!-- Stylized dark map -->
+    <rect x="424" y="34" width="380" height="210" fill="#192136"/>
+    <path d="M424 100 Q550 85 655 130 T804 105" fill="none" stroke="#283558" stroke-width="10"/>
+    <path d="M510 34 Q535 120 495 244" fill="none" stroke="#283558" stroke-width="8"/>
+    <path d="M695 34 Q675 135 730 244" fill="none" stroke="#232E4D" stroke-width="6"/>
+    <path d="M424 156 L804 140" fill="none" stroke="#31416B" stroke-width="4"/>
+    <rect x="542" y="54" width="66" height="38" rx="8" fill="#1E3133"/>
+    <!-- Bottom gradient overlay -->
+    <rect x="424" y="124" width="380" height="120" fill="url(#md3-fade)"/>
+
+    <!-- Accuracy circle + Pin -->
+    <circle cx="614" cy="112" r="24" fill="#A8C7FA" fill-opacity="0.18"/>
+    <rect x="594" y="82" width="40" height="40" rx="14" fill="#2A2F3D" stroke="#A8C7FA" stroke-width="2.5"/>
+    <!-- Phone icon inside pin -->
+    <rect x="607" y="92" width="14" height="20" rx="2.5" fill="none" stroke="#A8C7FA" stroke-width="2"/>
+    <line x1="612" y1="108.5" x2="616" y2="108.5" stroke="#A8C7FA" stroke-width="2" stroke-linecap="round"/>
+
+    <!-- Top-right Refresh & History tonal pills -->
+    <rect x="760" y="46" width="32" height="32" rx="16" fill="#2B303C"/>
+    <path d="M781 58 A6 6 0 1 0 782 64 M782 56 L782 60 L778 60" fill="none" stroke="#E2E8F0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="722" y="46" width="32" height="32" rx="16" fill="#2B303C"/>
+    <path d="M732 62 A6 6 0 1 0 734 57 M732 55 L732 59 L736 59 M738 59 V62 L740 63.5" fill="none" stroke="#E2E8F0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Bottom text + chips -->
+    <text x="442" y="176" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="11.5" font-weight="500" fill="#9CA3AF">Nov 24, 14:20</text>
+    <text x="442" y="198" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="18" font-weight="700" fill="#F3F4F6">Galaxy Phone</text>
+
+    <rect x="442" y="208" width="54" height="22" rx="8" fill="#2D3342"/>
+    <text x="469" y="222.5" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="11" font-weight="600" fill="#E5E7EB">Away</text>
+
+    <rect x="502" y="208" width="56" height="22" rx="8" fill="#5C2B29"/>
+    <text x="530" y="222.5" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="11" font-weight="600" fill="#F9DEDC">Offline</text>
+
+    <rect x="564" y="208" width="84" height="22" rx="8" fill="#2D3342"/>
+    <text x="606" y="222.5" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="11" font-weight="600" fill="#E5E7EB">Towards Work</text>
+
+    <!-- Bottom-right Ring FAB (Stop / Ring) -->
+    <rect x="752" y="188" width="40" height="40" rx="14" fill="#A8C7FA"/>
+    <path d="M772 199 A5 5 0 0 0 767 204 C767 209 765 211 765 211 H779 C779 211 777 209 777 204 A5 5 0 0 0 772 199 Z M770.5 213 A1.8 1.8 0 0 0 773.5 213" fill="none" stroke="#062E6F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>
